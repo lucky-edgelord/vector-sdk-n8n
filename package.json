@@ -1,0 +1,61 @@
+{
+  "name": "n8n-nodes-vector",
+  "version": "0.1.0",
+  "description": "n8n nodes for Vector messenger: every Discord-node feature for Vector communities, plus the whole Vector SDK and a trigger for every event",
+  "license": "MIT",
+  "homepage": "https://github.com/lucky-edgelord/vector-sdk-n8n",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucky-edgelord/vector-sdk-n8n"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "vector",
+    "nostr",
+    "messenger",
+    "bot",
+    "discord"
+  ],
+  "main": "index.js",
+  "files": [
+    "dist",
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.js",
+    "dev": "tsc -p tsconfig.json --watch",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test --test-reporter=spec dist-test/test/*.test.js",
+    "prepublishOnly": "npm run build",
+    "native-methods": "node scripts/native-methods.js ../vector-sdk-js"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/VectorBotApi.credentials.js",
+      "dist/credentials/VectorWebhookApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Vector/Vector.node.js",
+      "dist/nodes/Vector/VectorTrigger.node.js"
+    ]
+  },
+  "dependencies": {
+    "vector-sdk-js": "^0.1.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "n8n-workflow": "^2.49.7",
+    "typescript": "^5.6.0"
+  }
+}
