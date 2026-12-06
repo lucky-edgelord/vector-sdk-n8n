@@ -1,0 +1,115 @@
+{
+  "name": "Vector: Bot TV on /tv",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "command"
+        ],
+        "commands": {
+          "values": [
+            {
+              "name": "tv",
+              "description": "Play a video in the TV voice channel",
+              "args": "[{\"name\": \"link\", \"type\": \"string\", \"required\": true, \"description\": \"A link to a video file or stream\"}]"
+            }
+          ]
+        }
+      },
+      "name": "/tv command",
+      "type": "n8n-nodes-vector.vectorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.channelId }}"
+        },
+        "content": "📺 Now showing in the TV channel: {{ $json.args.link }}"
+      },
+      "name": "Say it's starting",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "voice",
+        "operation": "playVideo",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "source": "={{ $('/tv command').item.json.args.link }}",
+        "maxSeconds": 1800
+      },
+      "name": "Play video",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "/tv command": {
+      "main": [
+        [
+          {
+            "node": "Say it's starting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Say it's starting": {
+      "main": [
+        [
+          {
+            "node": "Play video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
