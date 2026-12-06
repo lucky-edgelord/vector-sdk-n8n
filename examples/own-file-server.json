@@ -1,0 +1,86 @@
+{
+  "name": "Vector: send files through your own Blossom server",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "advanced",
+        "operation": "blossomServers",
+        "blossomAction": "set",
+        "urls": "https://blossom.example.com",
+        "keepDefaults": true
+      },
+      "name": "Use my file server",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "advanced",
+        "operation": "blossomServers",
+        "blossomAction": "list"
+      },
+      "name": "Show which servers are on",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Use my file server",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use my file server": {
+      "main": [
+        [
+          {
+            "node": "Show which servers are on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

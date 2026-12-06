@@ -1,0 +1,198 @@
+{
+  "name": "Vector: radio hour with a visualizer",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Every evening",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://example.com/tonight.wav",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "name": "Download the show (WAV)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "voice",
+        "operation": "join",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        }
+      },
+      "name": "Join the radio channel",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "voice",
+        "operation": "visualizer",
+        "handle": "={{ $json.handle }}",
+        "visualizerAction": "start",
+        "preset": "Neon Bloom"
+      },
+      "name": "Start the visualizer",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "voice",
+        "operation": "speak",
+        "handle": "={{ $('Join the radio channel').item.json.handle }}",
+        "binaryPropertyName": "data",
+        "stereo": true,
+        "bitrate": 160,
+        "wait": true
+      },
+      "name": "Play it in stereo",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "bot",
+        "resource": "voice",
+        "operation": "control",
+        "handle": "={{ $('Join the radio channel').item.json.handle }}",
+        "callAction": "leave"
+      },
+      "name": "Leave",
+      "type": "n8n-nodes-vector.vector",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "vectorBotApi": {
+          "id": "",
+          "name": "Vector bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every evening": {
+      "main": [
+        [
+          {
+            "node": "Download the show (WAV)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download the show (WAV)": {
+      "main": [
+        [
+          {
+            "node": "Join the radio channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join the radio channel": {
+      "main": [
+        [
+          {
+            "node": "Start the visualizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start the visualizer": {
+      "main": [
+        [
+          {
+            "node": "Play it in stereo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Play it in stereo": {
+      "main": [
+        [
+          {
+            "node": "Leave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

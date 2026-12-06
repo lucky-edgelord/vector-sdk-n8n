@@ -71,6 +71,25 @@ export function wavToVoice(b: Buffer): Buffer {
   return out;
 }
 
+/** A WAV file → 48 kHz stereo s16le, left and right interleaved (mono is copied to both sides). */
+export function wavToStereo(b: Buffer): Buffer {
+  const w = parseWav(b);
+  const frames = Math.floor(w.samples.length / w.channels);
+  const side = (f: number, c: number) => w.samples[f * w.channels + Math.min(c, w.channels - 1)] ?? 0;
+  const outLen = Math.floor((frames * RATE) / w.rate);
+  const out = Buffer.alloc(outLen * 4);
+  for (let i = 0; i < outLen; i++) {
+    const x = (i * w.rate) / RATE;
+    const a = Math.floor(x);
+    const t = x - a;
+    for (let c = 0; c < 2; c++) {
+      const v = side(a, c) * (1 - t) + side(Math.min(a + 1, frames - 1), c) * t;
+      out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v * 32767))), i * 4 + c * 2);
+    }
+  }
+  return out;
+}
+
 /** 48 kHz mono s16le → a WAV file. */
 export function voiceToWav(pcm: Buffer, rate = RATE, channels = 1): Buffer {
   const h = Buffer.alloc(44);
